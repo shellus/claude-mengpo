@@ -2,20 +2,18 @@
 
 所有修改命令默认只预览。执行前请保存工作，关闭相关客户端。
 
-## 下载即用，无需安装 Go
+## 运行环境
 
-从 [Releases](https://github.com/shellus/claude-mengpo/releases/latest) 下载与你的系统和 CPU 匹配的压缩包，按 SHA256SUMS 校验后解压。Windows 选 windows，macOS 选 darwin，Linux 选 linux。Intel 和 AMD 64 位选 amd64，Apple 芯片选 arm64。
-
-在解压目录中执行 `./claude-mengpo --help` 查看命令。Windows PowerShell 使用 `.\claude-mengpo.exe`。
+下载 [claude_mengpo.py](https://github.com/shellus/claude-mengpo/releases/latest/download/claude_mengpo.py)，可用同一版本的 SHA256SUMS 核对文件。需要 Python 3.10 或更高版本，只用标准库。Windows 使用 `python claude_mengpo.py --help`，macOS 和 Linux 使用 `python3 claude_mengpo.py --help`。以下示例中的 `python3` 在 Windows 上换成 `python`。Windows 桌面版管理还会调用系统自带的 PowerShell。
 
 ## 重置 Claude Code
 
-先保存工作，关闭其他客户端和后台任务。使用系统钥匙串时先运行 `claude-mengpo logout --yes`，由客户端退出。下面的重置只处理文件，客户端已卸载也可使用。
+先保存工作，关闭其他客户端和后台任务。使用系统钥匙串时先运行 `python3 claude_mengpo.py logout --yes`，由客户端退出。下面的重置只处理文件，客户端已卸载也可使用。
 
 ```sh
-./claude-mengpo reset
-./claude-mengpo reset --yes
-./claude-mengpo verify reset
+python3 claude_mengpo.py reset
+python3 claude_mengpo.py reset --yes
+python3 claude_mengpo.py verify reset
 ```
 
 - 清理默认用户目录及配置目录中的 `.claude.json`、`.claude.json.backup` 和配置目录下 `backups/.claude.json.backup.*` 里的账号列表、登录信息、引导状态和缓存字段。保留其余字段，包括项目和 MCP 配置。
@@ -28,10 +26,10 @@
 **以下操作会永久删除桌面版数据，包括 Cowork 本地任务和文件。先导出需要的内容并关闭桌面版。** 独立 Claude Code 不在卸载范围内。
 
 ```sh
-./claude-mengpo uninstall        # 预览卸载和数据清理
-./claude-mengpo uninstall --yes  # 执行
-./claude-mengpo desktop --yes    # 若已卸载，只清理残留
-./claude-mengpo verify desktop   # 复查
+python3 claude_mengpo.py uninstall        # 预览卸载和数据清理
+python3 claude_mengpo.py uninstall --yes  # 执行
+python3 claude_mengpo.py desktop --yes    # 若已卸载，只清理残留
+python3 claude_mengpo.py verify desktop   # 复查
 ```
 
 | 平台 | 支持范围 |
@@ -52,7 +50,7 @@
 | `switch` | 预览退出、轻量清理和重新登录流程，添加 `--yes` 执行 |
 | `verify` | 有匹配缓存时返回非零状态，不检查账号 |
 | `status` | 调用 `claude auth status --text`，输出可能包含邮箱 |
-| `version` | 显示构建版本 |
+| `version` | 显示脚本版本 |
 
 缓存根目录为 `~/.claude/cache`。指定 `CLAUDE_CONFIG_DIR` 时使用该绝对目录下的 `cache`。仅删除以下普通文件，删除后不进回收站。
 

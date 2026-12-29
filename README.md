@@ -1,6 +1,6 @@
 # Claude 孟婆汤
 
-**清理 Claude Code 和 Claude Desktop 留在电脑上的数据。** 支持 Windows、macOS 和 Linux。下载对应平台的发行包，解压即可运行，无需安装 Go。
+**清理 Claude Code 和 Claude Desktop 留在电脑上的数据。** 支持 Windows、macOS 和 Linux。整个工具只有一个 Python 脚本，使用 Python 3.10 或更高版本，无需安装第三方库。
 
 退出 Claude Code 后，历史配置备份里可能还留着账号记录。卸载 Claude Desktop 后，应用数据和日志也可能还在。孟婆汤会列出这些文件，按你选择的范围清理，再报告哪些项目没清掉。
 
@@ -42,4 +42,4 @@ Windows 上如果 Cowork 服务仍在，孟婆汤会停止清理桌面版数据�
 
 默认只预览。执行本地重置、桌面版卸载或残留清理后，孟婆汤会重新扫描所选范围，列出处理前的项目数、剩余项和失败项。复查仍有残留时，命令返回非零退出码。重新启动客户端后，部分缓存可能再次生成。
 
-[下载最新版](https://github.com/shellus/claude-mengpo/releases/latest) · [安装与命令参考](https://github.com/shellus/claude-mengpo/blob/main/USAGE.md)
+[下载 Python 脚本](https://github.com/shellus/claude-mengpo/releases/latest/download/claude_mengpo.py) · [安装与命令参考](https://github.com/shellus/claude-mengpo/blob/main/USAGE.md)
