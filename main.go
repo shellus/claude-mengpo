@@ -14,6 +14,10 @@ var providerKeys = []string{"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE
 var version = "dev"
 
 const usage = `Claude 孟婆汤 · Claude Code 账号切换与缓存清理
+  claude-mengpo reset [--yes]    重置 Code 本地账号、备份和缓存日志
+  claude-mengpo desktop [--yes]  清理桌面版残留（含 Cowork 文件）
+  claude-mengpo uninstall [--yes] 卸载桌面版并清理数据（含 Cowork 文件）
+  claude-mengpo verify reset|desktop  复查残留
   claude-mengpo scan             预览可清理的缓存
   claude-mengpo clean [--yes]    清理缓存
   claude-mengpo switch [--yes]   退出、清理缓存、重新登录
@@ -21,7 +25,7 @@ const usage = `Claude 孟婆汤 · Claude Code 账号切换与缓存清理
   claude-mengpo verify           检查缓存是否清空
   claude-mengpo status           显示 Claude Code 登录状态
   claude-mengpo version          显示版本
-clean、switch、logout 默认只预览，添加 --yes 才执行。`
+所有修改命令默认只预览，添加 --yes 才执行。`
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout, auth); err != nil {
@@ -49,8 +53,13 @@ func run(args []string, out io.Writer, call func(string) error) error {
 		return nil
 	}
 	action := args[0]
+	verifyScope := action == "verify" && len(args) == 2 && (args[1] == "reset" || args[1] == "desktop")
+	if verifyScope {
+		action = args[1]
+	}
+	extended := action == "reset" || action == "desktop" || action == "uninstall"
 	apply := len(args) == 2 && args[1] == "--yes"
-	if len(args) > 1 && (!apply || (action != "clean" && action != "switch" && action != "logout")) {
+	if !verifyScope && len(args) > 1 && (!apply || (!extended && action != "clean" && action != "switch" && action != "logout")) {
 		return errors.New(usage)
 	}
 	switch action {
@@ -68,7 +77,9 @@ func run(args []string, out io.Writer, call func(string) error) error {
 		}
 		fmt.Fprintln(out, "预览 · claude auth logout")
 		return nil
-	case "scan", "verify", "clean", "switch":
+	case "desktop", "uninstall":
+		return execute(out, apply, verifyScope, func(r *report) { desktop(r, action == "uninstall") })
+	case "reset", "scan", "verify", "clean", "switch":
 	default:
 		return errors.New(usage)
 	}
@@ -92,6 +103,9 @@ func run(args []string, out io.Writer, call func(string) error) error {
 		return errors.New("请指定非根目录的绝对配置路径")
 	}
 	fmt.Fprintln(out, "配置目录", dir)
+	if action == "reset" {
+		return execute(out, apply, verifyScope, func(r *report) { r.code(filepath.Clean(dir), os.Getenv("CLAUDE_CONFIG_DIR") == "") })
+	}
 	cache, files, size, err := plan(dir)
 	if err != nil {
 		return err

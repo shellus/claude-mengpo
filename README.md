@@ -2,7 +2,7 @@
 
 换个账号，手里的项目接着做。
 
-一个小型的 Claude Code 命令行工具。先列出要清理的缓存，确认后调用 Claude Code 退出当前账号、清理缓存，再打开登录流程。无需把密码或令牌交给孟婆汤。
+清理 Claude Code 本地账号数据、历史配置和日志，或卸载 Claude Desktop 并检查残留。默认只预览，添加 `--yes` 才会写入。
 
 ## 快速开始
 
@@ -22,7 +22,41 @@
 go install github.com/shellus/claude-mengpo@latest
 ```
 
-## 需要清什么，由你决定
+## 重置 Claude Code
+
+先保存工作，关闭其他客户端和后台任务。使用系统钥匙串时先运行 `claude-mengpo logout --yes`，由客户端退出。下面的重置只处理文件，客户端已卸载也可使用。
+
+```sh
+./claude-mengpo reset
+./claude-mengpo reset --yes
+./claude-mengpo verify reset
+```
+
+- 清理默认用户目录及配置目录中的 `.claude.json`、`.claude.json.backup` 和配置目录下 `backups/.claude.json.backup.*` 里的账号列表、登录信息、引导状态和缓存字段。保留其余字段，包括项目和 MCP 配置。
+- 仅移除 `.credentials.json` 的 Claude OAuth 项，其他服务凭据保留。删除整个 `cache`、`debug`、`telemetry`，以及守护进程日志、登录状态、策略签名时间和统计缓存。保留 settings.json、技能、项目、对话和文件历史。
+- 设置 `CLAUDE_CONFIG_DIR` 后，仅处理该目录内的数据。重置不修改设备标识或系统钥匙串。默认配置目录为 `~/.claude`。
+- 预检发现损坏的 JSON 会中止。每个配置文件单独替换，整个操作无法回滚。复查仅覆盖上述范围。
+
+## 桌面版
+
+**以下操作会永久删除桌面版数据，包括 Cowork 本地任务和文件。先导出需要的内容并关闭桌面版。** 独立 Claude Code 不在卸载范围内。
+
+```sh
+./claude-mengpo uninstall        # 预览卸载和数据清理
+./claude-mengpo uninstall --yes  # 执行
+./claude-mengpo desktop --yes    # 若已卸载，只清理残留
+./claude-mengpo verify desktop   # 复查
+```
+
+| 平台 | 支持范围 |
+| --- | --- |
+| Windows | 当前用户 Claude Appx、Cowork 服务检查、Claude-Data、Claude-3p、漫游配置、用户日志、空的 claude 协议注册项和 Cowork 服务日志。旧版安装器需先自行卸载。 |
+| macOS | Applications 目录中包标识匹配的 Claude.app，用户目录下的 Claude 应用支持文件、日志、缓存和偏好文件。 |
+| Linux | 先用原包管理器卸载，desktop 只清理 ~/.config/Claude 和 ~/.cache/Claude。 |
+
+重置或卸载执行后自动复查，失败会列出路径并返回非零退出码。Windows 系统日志可能需要管理员权限。程序不会主动提权、结束进程或清空回收站。
+
+## 轻量清理和换号
 
 | 命令 | 作用 |
 | --- | --- |
@@ -40,7 +74,7 @@ go install github.com/shellus/claude-mengpo@latest
 - `my-closed-issues.json`
 - `model-catalog/*.json`，仅该层
 
-工具不直接修改凭据、项目、历史会话、技能或设备标识。登录和退出由 PATH 中的 `claude` 完成，请先确认 `claude auth --help` 可用。仅支持 Claude Code，不处理桌面版、浏览器或远端数据，也不能消除服务端账号关联。独立社区项目，与 Anthropic 无隶属关系。
+轻量清理不改凭据。登录和退出由 PATH 中的 `claude` 完成，请先确认 `claude auth --help` 可用。工具不处理浏览器和远端数据。独立社区项目，与 Anthropic 无隶属关系。
 
 ## 失败时怎么办
 
